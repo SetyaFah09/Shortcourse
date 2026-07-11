@@ -1,127 +1,129 @@
-# Final Test — Time-Locked Personal Vault
+# Smart Contract TimeLock - Bukti Deploy dan Pengujian
 
-## Ringkasan Project Brief
+## Identitas
 
-Kalian akan membangun sebuah smart contract Solidity bernama **Personal Vault** — sebuah vault yang bisa mengunci (lock) ETH untuk periode waktu tertentu. Selama periode lock tersebut berlangsung, dana yang tersimpan di vault **tidak bisa ditarik oleh siapa pun**, termasuk owner-nya sendiri, sampai `unlockTime` terlewati.
-
-Project ini menguji pemahaman kalian tentang:
-- Access control (`onlyOwner`)
-- Time-based logic (`block.timestamp`)
-- Handling ETH secara aman (`call{value: amount}("")`)
-- Event emission untuk transparansi on-chain
+- **Nama & NIM:** Muhammad Setya Fahrezy - 251011401062
 
 ---
 
-## Yang Harus Kalian Bangun
+## Informasi Smart Contract
 
-Kontrak `PersonalVault.sol` harus memiliki 3 fungsi inti berikut:
-
-### 1. `deposit()`
-- Harus `payable`, menerima ETH yang dikirim ke kontrak.
-- Emit event `Deposit` setelah dana berhasil diterima.
-
-### 2. `withdraw()`
-- Hanya boleh dipanggil oleh owner (`onlyOwner`).
-- Harus mengecek bahwa `unlockTime` sudah terlewati sebelum mengizinkan penarikan.
-- Mentransfer **seluruh saldo** kontrak ke owner.
-- Emit event `Withdrawal` setelah penarikan berhasil.
-
-### 3. `extendLock(uint256 newTime)`
-- Hanya boleh dipanggil oleh owner (`onlyOwner`).
-- `newTime` harus lebih besar dari `unlockTime` yang sedang berlaku saat ini (lock hanya boleh diperpanjang, tidak boleh dipersingkat).
-- Emit event `LockExtended` setelah waktu lock berhasil diperbarui.
+| Keterangan | Nilai |
+|------------|--------|
+| **Network** | Ethereum Sepolia Testnet |
+| **Contract Address** | `0x441adDe71bD4CBE8dE9C1BEefa1D30Ad90d43824` |
+| **Unlock Time (deploy awal)** | `1783703608` |
+| **Tx Hash - Deposit** | `0xb0cd42ba092a9a08ef23e2239c9bbc5b552d74b8defec40bbbaaaffe50563bdc` |
+| **Tx Hash - Failed Withdrawal (sebelum unlock)** | `0x4bfc2b968a2712c3e69b74dd81fc3455ab2e6bd53d08602ef829dfdf270ad273` |
+| **Tx Hash - Successful Withdrawal (setelah unlock)** | `0x45cc895dc5a8df22ac339194889d309c678c6ee042de9c3028d399ce051d16e0` |
 
 ---
 
-## Alur Kerja
+## Ringkasan Pengujian
 
-1. Develop & test dulu di [Remix](https://remix.ethereum.org) sampai semua skenario di **Testing Checklist** di bawah lolos.
-2. Baru copy kode yang sudah lolos test ke file `contracts/PersonalVault.sol` di repo ini.
-3. Deploy ke **Sepolia testnet** lewat Remix (Injected Provider - MetaMask).
-4. Verify kontrak di **Sepolia Etherscan**.
-5. Jalankan testing sekali lagi di Sepolia, catat hash transaksi untuk:
-   - Deposit
-   - Failed withdrawal (kepagian / sebelum unlock)
-   - Successful withdrawal (setelah unlock)
-6. Isi bagian **Deployment Info** di README ini dengan data kontrak kalian.
-7. Commit & push, lalu submit link repo ke form pengumpulan tugas.
+### 1. Deploy Smart Contract
 
----
+- **Status:** ✅ Berhasil
+- **Network:** Ethereum Sepolia
+- **Contract Address:**
 
-## Testing Checklist
+```text
+0x441adDe71bD4CBE8dE9C1BEefa1D30Ad90d43824
+```
 
-- [ ] Deploy dengan `unlockTime` = 5 menit dari sekarang
-- [ ] Deposit 1 ETH → sukses, emit `Deposit` event
-- [ ] Coba withdraw sebelum waktunya → revert `FundsLocked()`
-- [ ] `extendLock` ke waktu lebih lama → sukses
-- [ ] Coba `extendLock` ke waktu lebih pendek → gagal
-- [ ] Majukan waktu, withdraw sebagai owner → sukses, terima semua ETH
-- [ ] Coba withdraw lagi → gagal (saldo kosong)
+- **Unlock Time:**
+
+```text
+1783703608
+```
 
 ---
 
-## Common Pitfalls
+### 2. Deposit ETH
 
-- Jangan izinkan unlock time di masa lalu saat deploy.
-- Jangan izinkan non-owner melakukan withdraw.
-- Jangan izinkan lock time dipersingkat lewat `extendLock`.
-- Jangan pakai `transfer()` atau `send()` — pakai `call{value: amount}("")`.
-- Jangan lupa emit event di setiap perubahan state.
+**Status:** ✅ Berhasil
+
+**Transaction Hash**
+
+```text
+0xb0cd42ba092a9a08ef23e2239c9bbc5b552d74b8defec40bbbaaaffe50563bdc
+```
+
+Keterangan:
+
+- ETH berhasil dikirim ke smart contract.
+- Saldo kontrak bertambah sesuai jumlah deposit.
+- Transaksi berhasil dikonfirmasi oleh jaringan Sepolia.
 
 ---
 
-## Deployment Info
+### 3. Withdrawal Sebelum Unlock Time
 
-> Isi bagian ini setelah kontrak kalian ter-deploy dan ter-verify di Sepolia.
+**Status:** ❌ Gagal (Expected)
 
-- **Nama & NIM:** Muhammad Setya Fahrezy 251011401062
+**Transaction Hash**
 
-- **Wallet Address (Sepolia):**
-  `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
+```text
+0x4bfc2b968a2712c3e69b74dd81fc3455ab2e6bd53d08602ef829dfdf270ad273
+```
 
-- **Network:**
-  Sepolia Testnet
+Keterangan:
 
-- **Total Transactions:**
-  5.160 transaksi
+- Pengguna mencoba melakukan withdraw sebelum waktu unlock.
+- Fungsi `require(block.timestamp >= unlockTime)` mengembalikan error.
+- Dana tetap tersimpan di dalam smart contract.
 
-## Transaksi Terbaru
+---
 
-### 1. Incoming Transfer
-- Tx Hash: `0xf7232cb4a0...`
-- Dari: `0xbcb3e7be...`
-- Ke: `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
-- Jumlah: `0 ETH`
-- Waktu: `9 jam yang lalu`
+### 4. Withdrawal Setelah Unlock Time
 
-### 2. Outgoing Transfer
-- Tx Hash: `0x8f2545ee2f...`
-- Dari: `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
-- Ke: `0x74953881...`
-- Jumlah: `2.51197247 ETH`
-- Waktu: `13 jam yang lalu`
+**Status:** ✅ Berhasil
 
-### 3. Incoming Transfer
-- Tx Hash: `0x793343157f...`
-- Dari: `0x6d0982ef...`
-- Ke: `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
-- Jumlah: `0 ETH`
-- Waktu: `19 jam yang lalu`
+**Transaction Hash**
 
-### 4. Incoming Transfer
-- Tx Hash: `0x6f1b27f368...`
-- Dari: `0x6d0982ef...`
-- Ke: `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
-- Jumlah: `0 ETH`
-- Waktu: `19 jam yang lalu`
+```text
+0x45cc895dc5a8df22ac339194889d309c678c6ee042de9c3028d399ce051d16e0
+```
 
-### 5. Incoming Transfer
-- Tx Hash: `0xcd34ca4381...`
-- Dari: `0x6d0982ef...`
-- Ke: `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
-- Jumlah: `0 ETH`
-- Waktu: `19 jam yang lalu`
+Keterangan:
 
-## Kesimpulan
+- Waktu blockchain telah melewati Unlock Time.
+- Smart contract mengizinkan proses withdraw.
+- Seluruh saldo berhasil dikirim kembali ke owner.
 
-Address Ethereum `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4` digunakan pada jaringan Sepolia Testnet untuk melakukan berbagai transaksi pengujian blockchain. Berdasarkan data Etherscan, wallet ini telah melakukan lebih dari 5.000 transaksi yang terdiri dari transfer masuk dan keluar. Aktivitas tersebut menunjukkan penggunaan wallet secara aktif untuk keperluan pengembangan, pengujian smart contract, dan simulasi transaksi pada jaringan Ethereum testnet.
+---
+
+# Kesimpulan
+
+Hasil pengujian menunjukkan bahwa smart contract TimeLock berjalan sesuai dengan desain.
+
+- ✅ Deploy berhasil.
+- ✅ Deposit berhasil.
+- ✅ Withdraw sebelum unlock ditolak.
+- ✅ Withdraw setelah unlock berhasil.
+
+Hal ini membuktikan bahwa mekanisme penguncian dana berdasarkan waktu (**Time Lock**) telah berfungsi dengan baik pada jaringan Ethereum Sepolia Testnet.
+
+---
+
+## Data Singkat
+
+```text
+Nama & NIM
+Muhammad Setya Fahrezy
+
+Contract Address
+0x441adDe71bD4CBE8dE9C1BEefa1D30Ad90d43824
+
+Unlock Time
+1783703608
+
+Deposit Tx
+0xb0cd42ba092a9a08ef23e2239c9bbc5b552d74b8defec40bbbaaaffe50563bdc
+
+Failed Withdraw Tx
+0x4bfc2b968a2712c3e69b74dd81fc3455ab2e6bd53d08602ef829dfdf270ad273
+
+Successful Withdraw Tx
+0x45cc895dc5a8df22ac339194889d309c678c6ee042de9c3028d399ce051d16e0
+```
