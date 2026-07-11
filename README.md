@@ -74,7 +74,7 @@ Kontrak `PersonalVault.sol` harus memiliki 3 fungsi inti berikut:
 
 > Isi bagian ini setelah kontrak kalian ter-deploy dan ter-verify di Sepolia.
 
-- **Nama & NIM:** Muhammad Pandu Rizki Aulia 251011400423
+- **Nama & NIM:** Muhammad Setya Fahrezy 251011401062
 
 - **Wallet Address (Sepolia):**
   `0x5B38Da6a701c568545dCfcB03FcB875f56beddC4`
